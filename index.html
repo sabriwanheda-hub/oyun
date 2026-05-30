@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAME PORTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --grid: #12121a;
+      --accent: #00ffcc;
+      --accent2: #ff2d78;
+      --accent3: #ffe600;
+      --text: #e8e8f0;
+      --dim: #44445a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Silkscreen', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+    }
+
+    /* Scanlines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.18) 2px,
+        rgba(0,0,0,0.18) 4px
+      );
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    /* Pixel corner decorations */
+    .frame {
+      position: relative;
+      border: 2px solid var(--accent);
+      padding: 2.5rem 2rem 2rem;
+      box-shadow:
+        0 0 0 4px var(--bg),
+        0 0 0 6px var(--dim),
+        0 0 40px rgba(0,255,204,0.12),
+        inset 0 0 40px rgba(0,255,204,0.04);
+    }
+
+    .frame::before, .frame::after,
+    .frame-inner::before, .frame-inner::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+    }
+    .frame::before  { top: -2px; left: -2px; }
+    .frame::after   { top: -2px; right: -2px; }
+    .frame-inner::before { bottom: -2px; left: -2px; background: var(--accent); position: absolute; width: 12px; height: 12px; }
+    .frame-inner::after  { bottom: -2px; right: -2px; background: var(--accent); position: absolute; width: 12px; height: 12px; }
+
+    .title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(1.2rem, 5vw, 2rem);
+      color: var(--accent);
+      text-shadow:
+        0 0 10px var(--accent),
+        0 0 30px rgba(0,255,204,0.4),
+        4px 4px 0 rgba(0,255,204,0.15);
+      letter-spacing: 0.05em;
+      line-height: 1.4;
+      margin-bottom: 0.4rem;
+      animation: flicker 6s infinite;
+    }
+
+    @keyframes flicker {
+      0%,95%,97%,100% { opacity: 1; }
+      96% { opacity: 0.7; }
+    }
+
+    .subtitle {
+      font-size: 0.62rem;
+      color: var(--accent2);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+      opacity: 0.9;
+    }
+
+    /* Game preview card */
+    .game-card {
+      background: rgba(0,255,204,0.04);
+      border: 1px solid var(--dim);
+      border-radius: 2px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 2rem;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: border-color 0.2s;
+    }
+
+    .game-card.active {
+      border-color: var(--accent3);
+      box-shadow: 0 0 20px rgba(255,230,0,0.1);
+    }
+
+    .game-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+      color: var(--accent3);
+      text-shadow: 0 0 8px rgba(255,230,0,0.5);
+    }
+
+    .game-desc {
+      font-size: 0.62rem;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+    }
+
+    .game-tag {
+      font-size: 0.55rem;
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+      padding: 2px 6px;
+      letter-spacing: 0.1em;
+      opacity: 0.8;
+    }
+
+    /* THE BUTTON */
+    .play-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.9rem;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      padding: 1.1rem 2.2rem;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      position: relative;
+      box-shadow:
+        4px 4px 0 rgba(0,255,204,0.3),
+        0 0 20px rgba(0,255,204,0.2);
+      transition: all 0.08s;
+      user-select: none;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-btn:hover {
+      background: #00ffe0;
+      box-shadow:
+        4px 4px 0 rgba(0,255,204,0.5),
+        0 0 40px rgba(0,255,204,0.3);
+      transform: translate(-1px, -1px);
+    }
+
+    .play-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 rgba(0,255,204,0.3);
+    }
+
+    .play-btn .arrow {
+      display: inline-block;
+      animation: blink-arrow 1s step-end infinite;
+    }
+
+    @keyframes blink-arrow {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Counter */
+    .counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--grid);
+    }
+
+    .counter-label {
+      font-size: 0.55rem;
+      color: var(--dim);
+      letter-spacing: 0.15em;
+    }
+
+    .counter-val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.75rem;
+      color: var(--accent2);
+    }
+
+    .game-count {
+      font-size: 0.55rem;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* Floating pixels */
+    .pixel {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      animation: pixel-fly 1s ease-out forwards;
+    }
+
+    @keyframes pixel-fly {
+      0%   { opacity: 1; transform: translate(0,0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+    }
+
+    .insert-coin {
+      font-size: 0.58rem;
+      color: var(--accent3);
+      letter-spacing: 0.15em;
+      margin-top: 1.2rem;
+      animation: blink 1.2s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="frame">
+    <div class="frame-inner">
+      <div class="title">GAME<br>PORTAL</div>
+      <div class="subtitle">▸ sonsuz oyun kapısı ◂</div>
+
+      <div class="game-card" id="gameCard">
+        <div class="game-name" id="gameName">???</div>
+        <div class="game-desc" id="gameDesc">Bir oyun keşfetmek için tıkla</div>
+        <div class="game-tag" id="gameTag">HAZIR</div>
+      </div>
+
+      <button class="play-btn" id="playBtn" onclick="launchGame()">
+        <span>OYNA</span>
+        <span class="arrow">▶</span>
+      </button>
+
+      <p class="insert-coin">— OYNAMAK İÇİN TIKLA —</p>
+
+      <div class="counter-row">
+        <div>
+          <div class="counter-label">TOPLAM ATLAMALARIN</div>
+          <div class="counter-val" id="clickCount">00</div>
+        </div>
+        <div style="text-align:right">
+          <div class="counter-label">VERİTABANINDA</div>
+          <div class="game-count" id="totalGames">— oyun</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const GAMES = [
+    { name: "AGAR.IO",       desc: "Hücre büyütme savaşı",          tag: "ÇOKLU OYUNCU",  url: "https://agar.io" },
+    { name: "SLITHER.IO",    desc: "Yılan büyütme rekabeti",         tag: "IO OYUNU",      url: "https://slither.io" },
+    { name: "DIEP.IO",       desc: "Tank savaşı & geliştirme",       tag: "AKSIYON",       url: "https://diep.io" },
+    { name: "KRUNKER.IO",    desc: "Tarayıcı içi FPS oyunu",         tag: "FPS",           url: "https://krunker.io" },
+    { name: "MOPE.IO",       desc: "Besin zinciri hayatta kal",      tag: "HAYATTA KAL",  url: "https://mope.io" },
+    { name: "WORMATE.IO",    desc: "Tatlı solucan besleme macerası", tag: "IO OYUNU",      url: "https://wormate.io" },
+    { name: "PAPER.IO",      desc: "Bölge kapma savaşı",            tag: "STRATEJİ",      url: "https://paper.io" },
+    { name: "SKRIBBL.IO",    desc: "Online resim tahmin oyunu",      tag: "PARTİ OYUNU",  url: "https://skribbl.io" },
+    { name: "STARVE.IO",     desc: "Hayatta kalma & toplama",        tag: "SURVIVAL",      url: "https://starve.io" },
+    { name: "ZOMBS.IO",      desc: "Üs kur, zombileri durdur",       tag: "TOWER DEF",    url: "https://zombs.io" },
+    { name: "HOLE.IO",       desc: "Şehri yutan delik ol",          tag: "CASUAL",        url: "https://hole.io" },
+    { name: "LORDZ.IO",      desc: "Orta çağ imparatorluk kurma",    tag: "STRATEJİ",      url: "https://www.lordz.io" },
+    { name: "GATS.IO",       desc: "Arazi alma atış oyunu",         tag: "FPS + STR",    url: "https://gats.io" },
+    { name: "SURVIV.IO",     desc: "2D Battle Royale klasiği",       tag: "BATTLE ROYALE",url: "https://surviv.io" },
+    { name: "WINGS.IO",      desc: "Uçak dögüsü klasigi",           tag: "ARCADE",        url: "https://wings.io" },
+    { name: "SPLIX.IO",      desc: "Çizgi çekerek bölge kap",       tag: "KLASIK",        url: "https://splix.io" },
+    { name: "BRUTUS.IO",     desc: "Silah geliştirme deathmatch",   tag: "DEATHMATCH",   url: "https://brutus.io" },
+    { name: "DEFLY.IO",      desc: "Uçarak kule inşa et",           tag: "STRATEJI+FPS", url: "https://defly.io" },
+    { name: "NARWHALE.IO",   desc: "Boynuzlu deniz tekboynuzu savaşı", tag: "ARCADE",    url: "https://narwhale.io" },
+    { name: "STABFISH.IO",   desc: "Balık bıçak savaşı",            tag: "PVP",           url: "https://stabfish.io" },
+  ];
+
+  let clickCount = 0;
+  let lastIndex = -1;
+
+  const gameCard = document.getElementById('gameCard');
+  const gameName = document.getElementById('gameName');
+  const gameDesc = document.getElementById('gameDesc');
+  const gameTag  = document.getElementById('gameTag');
+  const countEl  = document.getElementById('clickCount');
+  document.getElementById('totalGames').textContent = GAMES.length + ' OYUN';
+
+  function launchGame() {
+    let idx;
+    do { idx = Math.floor(Math.random() * GAMES.length); }
+    while (idx === lastIndex && GAMES.length > 1);
+    lastIndex = idx;
+
+    const g = GAMES[idx];
+    clickCount++;
+    countEl.textContent = String(clickCount).padStart(2, '0');
+
+    gameName.textContent = g.name;
+    gameDesc.textContent = g.desc;
+    gameTag.textContent  = g.tag;
+    gameCard.classList.add('active');
+    setTimeout(() => gameCard.classList.remove('active'), 600);
+
+    spawnPixels();
+    setTimeout(() => { window.open(g.url, '_blank'); }, 120);
+  }
+
+  function spawnPixels() {
+    const btn = document.getElementById('playBtn');
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = ['#00ffcc','#ff2d78','#ffe600','#fff'];
+
+    for (let i = 0; i < 14; i++) {
+      const px = document.createElement('div');
+      px.className = 'pixel';
+      const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.5;
+      const dist  = 50 + Math.random() * 70;
+      px.style.left  = (cx - 3) + 'px';
+      px.style.top   = (cy - 3) + 'px';
+      px.style.background = colors[Math.floor(Math.random() * colors.length)];
+      px.style.setProperty('--dx', (Math.cos(angle) * dist) + 'px');
+      px.style.setProperty('--dy', (Math.sin(angle) * dist) + 'px');
+      px.style.animationDelay = (Math.random() * 80) + 'ms';
+      document.body.appendChild(px);
+      setTimeout(() => px.remove(), 1200);
+    }
+  }
+</script>
+</body>
+</html>
